@@ -56,7 +56,7 @@ export default function TopBar({ onMenu, onOpenAlerts, onOpenSearch }) {
         <button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open navigation"><Menu size={18} /></button>
         <div className="topbar-title">
           <span className="eyebrow">Operations command center</span>
-          <strong>Vardhaman General Hospital</strong>
+          <strong>Smart Hospital</strong>
         </div>
       </div>
 

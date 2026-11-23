@@ -1,6 +1,6 @@
-# ICU Surge Protocol (VGH-OPS-ICU-01)
+# ICU Surge Protocol (SH-OPS-ICU-01)
 
-Demonstration SOP for Vardhaman General Hospital. Not clinical guidance.
+Demonstration SOP for Smart Hospital. Not clinical guidance.
 
 ## Trigger levels
 - Amber: ICU occupancy between 70% and 85%, or a forecast shows ICU reaching 95% within 72 hours.

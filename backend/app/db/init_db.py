@@ -61,7 +61,7 @@ def secure_users(db):
     existing = {u.username for u in db.query(User).all()}
     for username, password, role, full_name in DEMO_USERS:
         if username not in existing:
-            db.add(User(username=username, email=f"{username}@vgh.hospital",
+            db.add(User(username=username, email=f"{username}@smarthospital.internal",
                         password_hash=hash_password(password), role=role, full_name=full_name))
     db.commit()
 
@@ -85,7 +85,7 @@ def init_database():
 
         # 2. Users
         if db.query(User).count() == 0:
-            db.add(User(username="cmo", email="cmo@vgh.hospital", password_hash=hash_password("admin123"),
+            db.add(User(username="cmo", email="cmo@smarthospital.internal", password_hash=hash_password("admin123"),
                         role="Analyst", full_name="Dr. Sarah Chen"))
             db.commit()
         secure_users(db)
@@ -117,8 +117,8 @@ def init_database():
                 Bed(bed_number="ED-01", department="Emergency", bed_type="Regular", is_occupied=True, patient_id="PT-901"),
                 Bed(bed_number="ED-02", department="Emergency", bed_type="Regular", is_occupied=True, patient_id="PT-902"),
                 Bed(bed_number="ED-03", department="Emergency", bed_type="Regular", is_occupied=False, patient_id=None),
-                Bed(bed_number="ICU-01", department="Emergency", bed_type="ICU", is_occupied=True, patient_id="PT-903"),
-                Bed(bed_number="ICU-02", department="Emergency", bed_type="ICU", is_occupied=False, patient_id=None),
+                Bed(bed_number="ICU-01", department="ICU", bed_type="ICU", is_occupied=True, patient_id="PT-903"),
+                Bed(bed_number="ICU-02", department="ICU", bed_type="ICU", is_occupied=False, patient_id=None),
             ]
             db.add_all(beds)
             db.commit()

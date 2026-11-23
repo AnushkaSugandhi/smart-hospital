@@ -42,10 +42,10 @@ export default function LoginPage({ onLogin }) {
         aria-labelledby="login-title"
       >
         <div className="brand login-brand">
-          <div className="brand-mark">VGH</div>
+          <div className="brand-mark">SH</div>
           <div>
-            <strong>Vardhaman General Hospital</strong>
-            <span>Smart Hospital Decision Support</span>
+            <strong>Smart Hospital</strong>
+            <span>Hospital Resource Management &amp; Decision Support</span>
           </div>
         </div>
         <h1 id="login-title">Sign in</h1>

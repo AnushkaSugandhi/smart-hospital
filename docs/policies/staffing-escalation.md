@@ -1,6 +1,6 @@
-# Staffing Escalation Policy (VGH-HR-STAFF-04)
+# Staffing Escalation Policy (SH-HR-STAFF-04)
 
-Demonstration policy for Vardhaman General Hospital.
+Demonstration policy for Smart Hospital.
 
 ## Doctor workload
 - Safe load is 10 patients per doctor; 15 patients per doctor is treated as maximum (100% pressure).

@@ -1,5 +1,5 @@
 # Smart Hospital Decision Support System (SH-DSS)
-**Vardhaman General Hospital — Operations Intelligence Platform**
+**Smart Hospital — Operations Intelligence Platform**
 
 A full-stack decision-support command center for hospital administrators, analysts and coordinators. It follows an **Observe → Remember → Predict → Analyze → Decide** workflow, and adds an AI assistant that answers questions from live hospital data and policies, with sources.
 

@@ -1,6 +1,6 @@
-# Oxygen and Blood Stock Policy (VGH-SUP-05)
+# Oxygen and Blood Stock Policy (SH-SUP-05)
 
-Demonstration policy for Vardhaman General Hospital.
+Demonstration policy for Smart Hospital.
 
 ## Oxygen
 - Keep at least 24 hours of oxygen supply. Below 24 hours, place an emergency order.

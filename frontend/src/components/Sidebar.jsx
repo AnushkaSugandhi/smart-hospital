@@ -12,10 +12,10 @@ export default function Sidebar({ open, onClose }) {
       <div className={`sidebar-backdrop ${open ? "open" : ""}`} onClick={onClose} aria-hidden="true" />
       <nav className={`sidebar ${open ? "open" : ""}`} aria-label="Main navigation" data-tour="nav">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">VGH</div>
+          <div className="brand-mark" aria-hidden="true">SH</div>
           <div>
-            <strong>SH-DSS</strong>
-            <span>Vardhaman General Hospital</span>
+            <strong>Smart Hospital</strong>
+            <span>Decision Support System</span>
           </div>
         </div>
 

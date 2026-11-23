@@ -35,17 +35,14 @@ from app.services.state_service import compute_current_state, historical_events
 from app.services.upload_service import mask_value
 
 
-# Ensure tables and seed data exist immediately
-try:
-    init_database()
-except Exception as e:
-    pass
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize and seed database on startup
-    init_database()
+    # Initialize tables, migrations, and demo data on startup (called once).
+    try:
+        init_database()
+    except Exception as exc:
+        import logging
+        logging.getLogger("smart_hospital").error("init_database failed: %s", exc)
     yield
 
 

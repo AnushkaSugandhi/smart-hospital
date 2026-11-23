@@ -1,4 +1,4 @@
-# Data Privacy and AI Use Policy (VGH-IG-06)
+# Data Privacy and AI Use Policy (SH-IG-06)
 
 ## What is stored
 The decision support system stores only aggregated operational numbers per department per day.

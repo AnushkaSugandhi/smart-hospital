@@ -17,7 +17,8 @@ from fastapi import Depends, HTTPException, Request, status
 
 logger = logging.getLogger("smart_hospital.security")
 
-ROLES = ["Viewer", "Analyst", "Admin"]  # ascending privilege
+ROLES = ["Viewer", "Doctor", "Analyst", "Admin"]  # ascending privilege
+# Doctor: clinical role -- same data-read as Viewer, plus patient-specific write access.
 LEGACY_ROLE_MAP = {
     "Administrator": "Admin",
     "Chief Medical Officer": "Analyst",
@@ -137,5 +138,6 @@ def require_role(minimum: str):
 
 
 viewer = require_role("Viewer")
+doctor = require_role("Doctor")
 analyst = require_role("Analyst")
 admin = require_role("Admin")

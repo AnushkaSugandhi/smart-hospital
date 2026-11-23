@@ -1,6 +1,6 @@
-# Bed Management and Discharge SOP (VGH-OPS-BED-02)
+# Bed Management and Discharge SOP (SH-OPS-BED-02)
 
-Demonstration SOP for Vardhaman General Hospital. Not clinical guidance.
+Demonstration SOP for Smart Hospital. Not clinical guidance.
 
 ## Daily routine
 - Morning bed huddle at 08:30 reviews expected discharges, admissions and transfers.

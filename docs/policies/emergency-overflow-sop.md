@@ -1,6 +1,6 @@
-# Emergency Department Overflow SOP (VGH-OPS-ED-03)
+# Emergency Department Overflow SOP (SH-OPS-ED-03)
 
-Demonstration SOP for Vardhaman General Hospital. Not clinical guidance.
+Demonstration SOP for Smart Hospital. Not clinical guidance.
 
 ## Measuring pressure
 Emergency pressure is active emergency cases divided by the 20 ED treatment bays.
