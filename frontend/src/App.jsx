@@ -27,6 +27,7 @@ import PatientManagement from "./pages/PatientManagement";
 import DoctorManagement from "./pages/DoctorManagement";
 import AdminDashboard from "./pages/AdminDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
+import ResourceManagement from "./pages/ResourceManagement";
 import { ChatProvider } from "./chat/ChatContext";
 import ChatPanel from "./chat/ChatPanel";
 
@@ -41,6 +42,7 @@ const PAGE_COMPONENTS = {
   doctors: DoctorManagement,
   "admin-dashboard": AdminDashboard,
   "doctor-dashboard": DoctorDashboard,
+  resources: ResourceManagement,
   upload: DataUpload,
   audit: AuditLog,
   ask: AskAI,

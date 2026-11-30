@@ -87,6 +87,9 @@ export const getResources = (department) => request(withDept("/resources", depar
 export const getActiveDepartments = () => request("/departments/active");
 
 export const searchHindsight = (payload = {}) => request("/hindsight/search", json("POST", payload));
+export const createHindsightEvent = (payload) => request("/hindsight/events", json("POST", payload));
+export const getCurrentResources = (department) => request(withDept("/resources/current", department));
+export const updateCurrentResources = (payload) => request("/resources/current", json("PATCH", payload));
 export const getForecast = (metric = "admissions", horizon = 7, department) =>
   request(withDept(`/forecast?metric=${encodeURIComponent(metric)}&horizon=${horizon}`, department));
 export const analyzeCascade = (payload) => request("/cascadeflow/analyze", json("POST", payload));

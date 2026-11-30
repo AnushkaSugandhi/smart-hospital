@@ -145,3 +145,56 @@ def update_department(dept_id: int, payload: DepartmentUpdate, db: Session = Dep
     db.refresh(dept)
     audit_service.record(db, user, "department_update", "department", dept_id, updates)
     return {"status": "updated", "department": dept.to_dict()}
+
+
+# --- Current Resources Management (Ventilators, Oxygen, Blood) ---
+from app.db.models import ResourceSnapshot
+
+resource_router = APIRouter(prefix="/api/v1/resources", tags=["resources"])
+
+
+class ResourceCurrentUpdate(BaseModel):
+    department: str = "Emergency"
+    ventilators_total: Optional[float] = None
+    ventilators_in_use: Optional[float] = None
+    ot_total: Optional[float] = None
+    ot_in_use: Optional[float] = None
+    oxygen_stock_hours: Optional[float] = None
+    blood_a_pos: Optional[float] = None
+    blood_a_neg: Optional[float] = None
+    blood_b_pos: Optional[float] = None
+    blood_b_neg: Optional[float] = None
+    blood_o_pos: Optional[float] = None
+    blood_o_neg: Optional[float] = None
+    blood_ab_pos: Optional[float] = None
+    blood_ab_neg: Optional[float] = None
+
+
+@resource_router.get("/current")
+def get_current_resources(department: str = "Emergency", db: Session = Depends(get_db),
+                          user: CurrentUser = Depends(viewer)):
+    latest = db.query(ResourceSnapshot).filter(ResourceSnapshot.department == department).order_by(ResourceSnapshot.id.desc()).first()
+    if not latest:
+        latest = db.query(ResourceSnapshot).order_by(ResourceSnapshot.id.desc()).first()
+    return latest.to_dict() if latest else {}
+
+
+@resource_router.patch("/current")
+def update_current_resources(payload: ResourceCurrentUpdate, db: Session = Depends(get_db),
+                             user: CurrentUser = Depends(analyst)):
+    latest = db.query(ResourceSnapshot).filter(ResourceSnapshot.department == payload.department).order_by(ResourceSnapshot.id.desc()).first()
+    if not latest:
+        latest = db.query(ResourceSnapshot).order_by(ResourceSnapshot.id.desc()).first()
+    if not latest:
+        raise HTTPException(status_code=404, detail="No resource snapshot found to update.")
+
+    updates = payload.model_dump(exclude_none=True)
+    updates.pop("department", None)
+    for field, value in updates.items():
+        if value < 0:
+            raise HTTPException(status_code=422, detail=f"{field} cannot be negative.")
+        setattr(latest, field, value)
+    db.commit()
+    db.refresh(latest)
+    audit_service.record(db, user, "resource_update", "resource_snapshot", latest.id, updates)
+    return {"status": "updated", "snapshot": latest.to_dict()}

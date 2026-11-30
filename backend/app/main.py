@@ -14,7 +14,7 @@ from app.api import data as data_routes
 from app.api import ops as ops_routes
 from app.api import patients as patient_routes
 from app.api import doctors as doctor_routes
-from app.api.resources import router as beds_router, dept_router
+from app.api.resources import router as beds_router, dept_router, resource_router
 from app.core.config import public_config
 from app.core.security import CurrentUser, analyst, viewer
 from app.db.database import get_db
@@ -88,9 +88,24 @@ app.include_router(patient_routes.router)
 app.include_router(doctor_routes.router)
 app.include_router(beds_router)
 app.include_router(dept_router)
+app.include_router(resource_router)
 
 
 # Pydantic Schemas
+class HindsightEventCreate(BaseModel):
+    department: str = "Emergency"
+    situation: str
+    admissions: float = 75.0
+    emergency_cases: float = 15.0
+    bed_occupancy: float = 0.85
+    icu_occupancy: float = 0.80
+    doctor_workload: float = 11.0
+    staff_workload: float = 8.5
+    previous_action: str
+    outcome: str
+    outcome_status: str = "resolved"
+
+
 class HindsightRequest(BaseModel):
     department: str = "Emergency"
     current: dict = Field(default_factory=dict)
@@ -205,6 +220,34 @@ def hindsight_search(payload: HindsightRequest, db: Session = Depends(get_db),
     }
 
 
+
+
+@app.post("/api/v1/hindsight/events")
+def create_hindsight_event(payload: HindsightEventCreate, db: Session = Depends(get_db),
+                           user: CurrentUser = Depends(analyst)):
+    from datetime import date
+    from app.db.models import HistoricalEvent
+    event = HistoricalEvent(
+        date=str(date.today()),
+        department=payload.department,
+        situation=payload.situation,
+        admissions=payload.admissions,
+        emergency_cases=payload.emergency_cases,
+        bed_occupancy=payload.bed_occupancy,
+        icu_occupancy=payload.icu_occupancy,
+        doctor_workload=payload.doctor_workload,
+        staff_workload=payload.staff_workload,
+        previous_action=payload.previous_action,
+        outcome=payload.outcome,
+        outcome_status=payload.outcome_status,
+    )
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+    audit_service.record(db, user, "hindsight_event_create", "historical_event", event.id,
+                         {"situation": payload.situation[:40], "department": payload.department})
+    return {"status": "created", "event": event.to_dict()}
+
 @app.get("/api/v1/forecast")
 def forecast(metric: str = "admissions", horizon: int = 7, department: Optional[str] = None,
              db: Session = Depends(get_db), user: CurrentUser = Depends(viewer)):
@@ -213,7 +256,7 @@ def forecast(metric: str = "admissions", horizon: int = 7, department: Optional[
 
 @app.post("/api/v1/cascadeflow/analyze")
 def cascadeflow(payload: CascadeRequest, user: CurrentUser = Depends(viewer)):
-    nodes = analyze_cascade(payload.change_pct)
+    nodes = analyze_cascade(payload.change_pct, payload.driver)
     return {
         "driver": payload.driver,
         "change_pct": payload.change_pct,

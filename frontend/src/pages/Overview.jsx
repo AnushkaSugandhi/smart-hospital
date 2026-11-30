@@ -17,7 +17,7 @@ import { PrivacyBadge } from "../components/TopBar";
 const short = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 export default function Overview({ onOpenAlerts }) {
-  const { summary, rangedHistory, rangeDays, setRangeDays, config, activeAlerts, navigate, department } = useApp();
+  const { summary, rangedHistory, rangeDays, setRangeDays, config, activeAlerts, navigate, department, can } = useApp();
   const [forecast, setForecast] = useState(null);
   const [decisions, setDecisions] = useState(null);
 
@@ -32,6 +32,7 @@ export default function Overview({ onOpenAlerts }) {
   return (
     <div className="page">
       <PageHeader page="overview">
+        {can("Analyst") && <button className="btn btn-sm btn-ghost" onClick={() => navigate("resources")}>Edit Resources</button>}
         <PrivacyBadge />
         <label className="row" style={{ fontSize: 12, color: "var(--text-2)" }}>
           Trend window
