@@ -92,6 +92,43 @@ export const getForecast = (metric = "admissions", horizon = 7, department) =>
 export const analyzeCascade = (payload) => request("/cascadeflow/analyze", json("POST", payload));
 export const runSimulation = (payload) => request("/simulations", json("POST", payload));
 
+// ---- Patients -------------------------------------------------------
+export const getPatients = (params = {}) => {
+  const q = new URLSearchParams(Object.entries(params).filter(([,v]) => v !== "" && v != null));
+  return request(`/patients${q.toString() ? "?" + q : ""}`);
+};
+export const getPatient = (id) => request(`/patients/${encodeURIComponent(id)}`);
+export const createPatient = (payload) => request("/patients", json("POST", payload));
+export const updatePatient = (id, payload) => request(`/patients/${encodeURIComponent(id)}`, json("PATCH", payload));
+export const deletePatient = (id) => request(`/patients/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// ---- Doctors -------------------------------------------------------
+export const getDoctors = (params = {}) => {
+  const q = new URLSearchParams(Object.entries(params).filter(([,v]) => v !== "" && v != null));
+  return request(`/doctors${q.toString() ? "?" + q : ""}`);
+};
+export const getDoctor = (id) => request(`/doctors/${encodeURIComponent(id)}`);
+export const getMyDoctorProfile = () => request("/doctors/me");
+export const createDoctor = (payload) => request("/doctors", json("POST", payload));
+export const updateDoctor = (id, payload) => request(`/doctors/${encodeURIComponent(id)}`, json("PATCH", payload));
+export const deleteDoctor = (id) => request(`/doctors/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// ---- Beds & Departments -------------------------------------------
+export const getBeds = (params = {}) => {
+  const q = new URLSearchParams(Object.entries(params).filter(([,v]) => v !== "" && v != null));
+  return request(`/beds${q.toString() ? "?" + q : ""}`);
+};
+export const createBed = (payload) => request("/beds", json("POST", payload));
+export const updateBed = (number, payload) => request(`/beds/${encodeURIComponent(number)}`, json("PATCH", payload));
+export const deleteBed = (number) => request(`/beds/${encodeURIComponent(number)}`, { method: "DELETE" });
+
+export const getDepartments = () => request("/departments");
+export const updateDepartment = (id, payload) => request(`/departments/${id}`, json("PATCH", payload));
+
+// ---- Decisions -------------------------------------------------------
+export const updateDecisionOutcome = (id, outcome, outcome_details = "") =>
+  request(`/decisions/${id}/outcome`, json("PATCH", { outcome, outcome_details }));
+
 export const getDecisions = () => request("/decisions");
 export const recordDecision = (payload) => request("/decisions", json("POST", payload));
 export const getNextActions = (department) => request(withDept("/recommendations/next", department));

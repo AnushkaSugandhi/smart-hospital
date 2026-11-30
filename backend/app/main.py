@@ -12,6 +12,9 @@ from app.api import auth as auth_routes
 from app.api import chat as chat_routes
 from app.api import data as data_routes
 from app.api import ops as ops_routes
+from app.api import patients as patient_routes
+from app.api import doctors as doctor_routes
+from app.api.resources import router as beds_router, dept_router
 from app.core.config import public_config
 from app.core.security import CurrentUser, analyst, viewer
 from app.db.database import get_db
@@ -81,6 +84,10 @@ app.include_router(auth_routes.router)
 app.include_router(data_routes.router)
 app.include_router(ops_routes.router)
 app.include_router(chat_routes.router)
+app.include_router(patient_routes.router)
+app.include_router(doctor_routes.router)
+app.include_router(beds_router)
+app.include_router(dept_router)
 
 
 # Pydantic Schemas
@@ -124,6 +131,11 @@ def root():
         "status": "running",
         "docs_url": "/docs",
         "api_version": "v1",
+
+
+class DecisionOutcomeUpdate(BaseModel):
+    outcome: str
+    outcome_details: Optional[str] = ""
     }
 
 
@@ -266,47 +278,32 @@ def record_decision(payload: DecisionRequest, db: Session = Depends(get_db),
         return {
             "status": "recorded_in_memory",
             "decision": payload.model_dump(),
-            "note": f"Saved in memory (DB warning: {e})",
+            "note": f"Saved in memory (DB warning: {e}
+
+@app.patch("/api/v1/decisions/{decision_id}/outcome")
+def update_decision_outcome(decision_id: int, payload: DecisionOutcomeUpdate,
+                            db: Session = Depends(get_db), user: CurrentUser = Depends(analyst)):
+    decision = db.query(DecisionRecord).filter(DecisionRecord.id == decision_id).first()
+    if not decision:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Decision not found.")
+    decision.outcome = payload.outcome
+    decision.outcome_details = payload.outcome_details or ""
+    db.commit()
+    db.refresh(decision)
+    audit_service.record(db, user, "decision_outcome", "decision", decision_id,
+                         {"outcome": payload.outcome})
+    return {"status": "updated", "decision": decision.to_dict()}
+)",
         }
 
 
 # Operational Resource Entity Endpoints (Phase 12 Complete Database)
-@app.get("/api/v1/departments")
-def get_departments(db: Session = Depends(get_db), user: CurrentUser = Depends(viewer)):
-    """Retrieve all hospital departments with capacity allocations."""
-    departments = db.query(Department).all()
-    return [d.to_dict() for d in departments]
-
-
-@app.get("/api/v1/patients")
-def get_patients(db: Session = Depends(get_db), user: CurrentUser = Depends(analyst)):
-    """Retrieve admitted patients. Names are masked for everyone except Admins."""
-    patients = [p.to_dict() for p in db.query(Patient).all()]
-    if not user.has_role("Admin"):
-        for p in patients:
-            p["name"] = mask_value(p["name"])
-    return patients
-
-
-@app.get("/api/v1/doctors")
-def get_doctors(db: Session = Depends(get_db), user: CurrentUser = Depends(viewer)):
-    """Retrieve active physicians and current operational workload scores."""
-    doctors = db.query(Doctor).all()
-    return [d.to_dict() for d in doctors]
-
-
 @app.get("/api/v1/staff")
 def get_staff(db: Session = Depends(get_db), user: CurrentUser = Depends(viewer)):
     """Retrieve nursing and clinical staff allocations."""
     staff = db.query(Staff).all()
     return [s.to_dict() for s in staff]
-
-
-@app.get("/api/v1/beds")
-def get_beds(db: Session = Depends(get_db), user: CurrentUser = Depends(viewer)):
-    """Retrieve hospital bed registry and occupancy state."""
-    beds = db.query(Bed).all()
-    return [b.to_dict() for b in beds]
 
 
 @app.get("/api/v1/recommendations")

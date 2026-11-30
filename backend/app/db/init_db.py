@@ -28,6 +28,7 @@ DEMO_USERS = [
     ("admin", "admin123", "Admin", "Operations Command Director"),
     ("analyst", "analyst123", "Analyst", "Capacity Planning Analyst"),
     ("viewer", "viewer123", "Viewer", "Ward Coordinator"),
+    ("doctor", "doctor123", "Doctor", "Dr. Marcus Vance"),
 ]
 
 
@@ -93,7 +94,7 @@ def init_database():
         # 3. Doctors
         if db.query(Doctor).count() == 0:
             doctors = [
-                Doctor(doctor_id="DOC-101", name="Dr. Marcus Vance", specialty="Emergency Medicine", department="Emergency", shift_status="On-Duty", active_patients=12, workload_score=11.4),
+                Doctor(doctor_id="DOC-101", name="Dr. Marcus Vance", specialty="Emergency Medicine", department="Emergency", shift_status="On-Duty", active_patients=12, workload_score=11.4, username="doctor"),
                 Doctor(doctor_id="DOC-102", name="Dr. Priya Patel", specialty="Critical Care / ICU", department="ICU", shift_status="On-Duty", active_patients=9, workload_score=10.8),
                 Doctor(doctor_id="DOC-103", name="Dr. Alex Rivera", specialty="Internal Medicine", department="Emergency", shift_status="On-Duty", active_patients=11, workload_score=10.5),
                 Doctor(doctor_id="DOC-104", name="Dr. Elena Rostova", specialty="General Surgery", department="Emergency", shift_status="On-Call", active_patients=4, workload_score=6.2),

@@ -23,6 +23,10 @@ import DecisionCenter from "./pages/DecisionCenter";
 import DataUpload from "./pages/DataUpload";
 import AuditLog from "./pages/AuditLog";
 import AskAI from "./pages/AskAI";
+import PatientManagement from "./pages/PatientManagement";
+import DoctorManagement from "./pages/DoctorManagement";
+import AdminDashboard from "./pages/AdminDashboard";
+import DoctorDashboard from "./pages/DoctorDashboard";
 import { ChatProvider } from "./chat/ChatContext";
 import ChatPanel from "./chat/ChatPanel";
 
@@ -33,6 +37,10 @@ const PAGE_COMPONENTS = {
   cascade: CascadeFlow,
   whatif: Simulator,
   decision: DecisionCenter,
+  patients: PatientManagement,
+  doctors: DoctorManagement,
+  "admin-dashboard": AdminDashboard,
+  "doctor-dashboard": DoctorDashboard,
   upload: DataUpload,
   audit: AuditLog,
   ask: AskAI,
