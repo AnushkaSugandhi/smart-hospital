@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.core.security import CurrentUser, analyst, admin, viewer
+from app.core.security import CurrentUser, doctor, analyst, admin, viewer
 from app.db.database import get_db
 from app.db.models import Patient, Doctor, Bed
 from app.services import audit_service
@@ -129,6 +129,11 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db), user: 
     if payload.age < 0 or payload.age > 150:
         raise HTTPException(status_code=422, detail="Invalid age.")
     patient_id = _next_patient_id(db)
+    assigned_doc = None
+    if payload.assigned_doctor_id:
+        assigned_doc = db.query(Doctor).filter(Doctor.doctor_id == payload.assigned_doctor_id).first()
+        if not assigned_doc:
+            raise HTTPException(status_code=404, detail=f"Assigned doctor '{payload.assigned_doctor_id}' not found.")
     patient = Patient(
         patient_id=patient_id,
         name=payload.name,
@@ -154,11 +159,9 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db), user: 
             bed.is_occupied = True
             bed.patient_id = patient_id
     # increment doctor active_patients
-    if payload.assigned_doctor_id:
-        doc = db.query(Doctor).filter(Doctor.doctor_id == payload.assigned_doctor_id).first()
-        if doc:
-            doc.active_patients = (doc.active_patients or 0) + 1
-            doc.workload_score = round(doc.active_patients * 1.1, 1)
+    if assigned_doc:
+        assigned_doc.active_patients = (assigned_doc.active_patients or 0) + 1
+        assigned_doc.workload_score = round(assigned_doc.active_patients * 1.1, 1)
     db.commit()
     db.refresh(patient)
     audit_service.record(db, user, "patient_admit", "patient", patient_id,
@@ -168,7 +171,7 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db), user: 
 
 @router.patch("/{patient_id}")
 def update_patient(patient_id: str, payload: PatientUpdate, db: Session = Depends(get_db),
-                   user: CurrentUser = Depends(analyst)):
+                   user: CurrentUser = Depends(doctor)):
     """Update a patient record. Analyst+ for most fields; Doctor for clinical_notes + recovery_status of own patients."""
     p = db.query(Patient).filter(Patient.patient_id == patient_id).first()
     if not p:
@@ -181,9 +184,24 @@ def update_patient(patient_id: str, payload: PatientUpdate, db: Session = Depend
             raise HTTPException(status_code=403, detail="You can only update your assigned patients.")
         # Only allow clinical notes + recovery_status for Doctors
         allowed_fields = {"clinical_notes", "recovery_status"}
-        payload_dict = {k: v for k, v in payload.model_dump(exclude_none=True).items() if k in allowed_fields}
+        raw_payload = payload.model_dump(exclude_none=True)
+        disallowed = set(raw_payload) - allowed_fields
+        if disallowed:
+            raise HTTPException(
+                status_code=403,
+                detail=f"Doctors may only update clinical_notes and recovery_status (not: {', '.join(sorted(disallowed))}).",
+            )
+        payload_dict = {k: v for k, v in raw_payload.items() if k in allowed_fields}
     else:
         payload_dict = payload.model_dump(exclude_none=True)
+        if "assigned_doctor_id" in payload_dict:
+            payload_dict["assigned_doctor_id"] = payload_dict["assigned_doctor_id"] or None
+            if payload_dict["assigned_doctor_id"]:
+                if not db.query(Doctor).filter(Doctor.doctor_id == payload_dict["assigned_doctor_id"]).first():
+                    raise HTTPException(
+                        status_code=404,
+                        detail=f"Assigned doctor '{payload_dict['assigned_doctor_id']}' not found.",
+                    )
 
     old_bed = p.bed_assigned
     old_doctor = p.assigned_doctor_id
@@ -232,7 +250,10 @@ def update_patient(patient_id: str, payload: PatientUpdate, db: Session = Depend
     db.refresh(p)
     audit_service.record(db, user, "patient_update", "patient", patient_id,
                          {"fields": list(payload_dict.keys())})
-    return {"status": "updated", "patient": p.to_dict()}
+    data = p.to_dict()
+    if not user.has_role("Analyst"):
+        data = _mask(data)
+    return {"status": "updated", "patient": data}
 
 
 @router.delete("/{patient_id}")

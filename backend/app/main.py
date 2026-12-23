@@ -49,7 +49,6 @@ async def lifespan(app: FastAPI):
     yield
 
 
-
 app = FastAPI(
     title="Smart Hospital Decision Support System",
     description="Operational Decision Support System for Hospital Administrators (Observe -> Remember -> Predict -> Analyze -> Decide)",
@@ -138,6 +137,11 @@ class DecisionRequest(BaseModel):
     recorded_by: Optional[str] = None
 
 
+class DecisionOutcomeUpdate(BaseModel):
+    outcome: str
+    outcome_details: Optional[str] = ""
+
+
 # Routes
 @app.get("/")
 def root():
@@ -146,11 +150,6 @@ def root():
         "status": "running",
         "docs_url": "/docs",
         "api_version": "v1",
-
-
-class DecisionOutcomeUpdate(BaseModel):
-    outcome: str
-    outcome_details: Optional[str] = ""
     }
 
 
@@ -220,8 +219,6 @@ def hindsight_search(payload: HindsightRequest, db: Session = Depends(get_db),
     }
 
 
-
-
 @app.post("/api/v1/hindsight/events")
 def create_hindsight_event(payload: HindsightEventCreate, db: Session = Depends(get_db),
                            user: CurrentUser = Depends(analyst)):
@@ -247,6 +244,7 @@ def create_hindsight_event(payload: HindsightEventCreate, db: Session = Depends(
     audit_service.record(db, user, "hindsight_event_create", "historical_event", event.id,
                          {"situation": payload.situation[:40], "department": payload.department})
     return {"status": "created", "event": event.to_dict()}
+
 
 @app.get("/api/v1/forecast")
 def forecast(metric: str = "admissions", horizon: int = 7, department: Optional[str] = None,
@@ -321,7 +319,9 @@ def record_decision(payload: DecisionRequest, db: Session = Depends(get_db),
         return {
             "status": "recorded_in_memory",
             "decision": payload.model_dump(),
-            "note": f"Saved in memory (DB warning: {e}
+            "note": f"Saved in memory (DB warning: {e})",
+        }
+
 
 @app.patch("/api/v1/decisions/{decision_id}/outcome")
 def update_decision_outcome(decision_id: int, payload: DecisionOutcomeUpdate,
@@ -337,8 +337,6 @@ def update_decision_outcome(decision_id: int, payload: DecisionOutcomeUpdate,
     audit_service.record(db, user, "decision_outcome", "decision", decision_id,
                          {"outcome": payload.outcome})
     return {"status": "updated", "decision": decision.to_dict()}
-)",
-        }
 
 
 # Operational Resource Entity Endpoints (Phase 12 Complete Database)

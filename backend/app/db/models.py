@@ -66,6 +66,24 @@ class Patient(Base):
     admission_date = Column(String(50), nullable=False)
     status = Column(String(50), default="Admitted")  # Admitted, Discharged, Transferred
     bed_assigned = Column(String(50), nullable=True)
+    contact = Column(String(100), nullable=True)
+    diagnosis = Column(String(200), nullable=True)
+    assigned_doctor_id = Column(
+        String(50),
+        ForeignKey("doctors.doctor_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    expected_discharge_date = Column(String(50), nullable=True)
+    actual_discharge_date = Column(String(50), nullable=True)
+    recovery_status = Column(String(50), nullable=True, default="Stable")
+    clinical_notes = Column(Text, nullable=True)
+
+    assigned_doctor = relationship(
+        "Doctor",
+        back_populates="patients",
+        foreign_keys=[assigned_doctor_id],
+    )
 
     def to_dict(self):
         return {
@@ -74,11 +92,18 @@ class Patient(Base):
             "name": self.name,
             "age": self.age,
             "gender": self.gender,
+            "contact": self.contact or "",
+            "diagnosis": self.diagnosis or "",
             "department": self.department,
             "triage_priority": self.triage_priority,
             "admission_date": self.admission_date,
             "status": self.status,
-            "bed_assigned": self.bed_assigned,
+            "bed_assigned": self.bed_assigned or "",
+            "assigned_doctor_id": self.assigned_doctor_id or "",
+            "expected_discharge_date": self.expected_discharge_date or "",
+            "actual_discharge_date": self.actual_discharge_date or "",
+            "recovery_status": self.recovery_status or "Stable",
+            "clinical_notes": self.clinical_notes or "",
         }
 
 
@@ -93,6 +118,16 @@ class Doctor(Base):
     shift_status = Column(String(50), default="On-Duty")  # On-Duty, Off-Duty, On-Call
     active_patients = Column(Integer, default=8)
     workload_score = Column(Float, default=10.5)
+    contact = Column(String(100), nullable=True)
+    shift_timing = Column(String(50), nullable=True, default="08:00 - 20:00")
+    availability = Column(String(50), nullable=True, default="Available")
+    username = Column(String(100), nullable=True, index=True)
+
+    patients = relationship(
+        "Patient",
+        back_populates="assigned_doctor",
+        foreign_keys="Patient.assigned_doctor_id",
+    )
 
     def to_dict(self):
         return {
@@ -104,6 +139,10 @@ class Doctor(Base):
             "shift_status": self.shift_status,
             "active_patients": self.active_patients,
             "workload_score": self.workload_score,
+            "contact": self.contact or "",
+            "shift_timing": self.shift_timing or "08:00 - 20:00",
+            "availability": self.availability or "Available",
+            "username": self.username or "",
         }
 
 
